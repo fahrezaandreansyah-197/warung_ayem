@@ -1,0 +1,19 @@
+{% extends "menu/base.html" %}
+{% block title %}Tentang · {{ info.nama }}{% endblock %}
+{% block content %}
+<section class="sec">
+  <div class="wrap about {% if info.foto_pemilik %}with-photo{% endif %}">
+    <div>
+      <h1 class="page-title">Tentang {{ info.nama_pendek }}</h1>
+      {% for p in info.paragraf_cerita %}<p class="prose">{{ p }}</p>{% empty %}<p class="prose">Cerita warung belum diisi.</p>{% endfor %}
+      <p><a class="btn btn-main" href="{% url 'menu' %}">Lihat menu</a></p>
+    </div>
+    {% if info.foto_pemilik %}
+    <figure class="owner">
+      <img src="{{ info.foto_pemilik.url }}" alt="{% if info.keterangan_foto_pemilik %}{{ info.keterangan_foto_pemilik }}{% else %}Pemilik warung{% endif %}">
+      {% if info.keterangan_foto_pemilik %}<figcaption>{{ info.keterangan_foto_pemilik }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

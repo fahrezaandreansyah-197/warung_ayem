@@ -1,0 +1,30 @@
+{% extends "menu/base.html" %}
+{% block title %}Lokasi · {{ info.nama }}{% endblock %}
+{% block content %}
+<section class="sec">
+  <div class="wrap loc">
+    <div>
+      <h1 class="page-title">Lokasi dan kontak</h1>
+      <dl class="facts">
+        <dt>Alamat</dt><dd>{{ info.alamat }}, {{ info.wilayah }}</dd>
+        <dt>Jam buka</dt><dd>{% if info.jam_buka %}{{ info.jam_buka }}{% else %}Tanyakan lewat WhatsApp{% endif %}</dd>
+        <dt>WhatsApp</dt><dd>{{ info.nomor_tampil }}</dd>
+      </dl>
+      <div class="cta">
+        {% if info.maps_url %}<a class="btn btn-main" href="{{ info.maps_url }}" target="_blank" rel="noopener">Buka di Google Maps</a>{% endif %}
+        <a class="btn btn-kunyit" href="{{ wa_umum }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Tanya lewat WhatsApp</a>
+      </div>
+    </div>
+    <div class="map">
+      {% if info.maps_embed %}
+      <iframe src="{{ info.maps_embed }}" title="Peta lokasi {{ info.nama }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      {% else %}
+      <div class="map-empty">
+        <p><b>Peta belum disematkan.</b></p>
+        <p>Pemilik dapat menempel tautan embed Google Maps di halaman admin. Sementara itu, buka lokasi lewat tombol Google Maps.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

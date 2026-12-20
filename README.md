@@ -1,36 +1,31 @@
-# Warung Ayem (Django)
+# Warung Ayem (contoh paket Growth, UMKM GoDigital)
 
-Website warung makan tepi Waduk Gajah Mungkur, Wonogiri. Menu, harga, dan info warung dikelola lewat halaman admin Django, jadi pemilik tidak perlu mengubah kode.
+Website Warung Makan & Lesehan Ayem (dekat Waduk Gajah Mungkur, Wonogiri). Tampilan memakai Django, admin memakai django-jazzmin.
 
-Proyek contoh dari **UMKM GoDigital**. Harga, jam buka, alamat, dan nomor WhatsApp bawaan adalah data contoh.
+## Kesesuaian dengan paket Growth (Rp1.499.000, harga simulasi)
+| Ketentuan Growth | Di project ini |
+|---|---|
+| Profil + katalog produk | Beranda, Tentang, Menu (katalog dari database) |
+| Maksimal 5 halaman | 4 halaman: Beranda, Menu, Tentang, Lokasi |
+| Integrasi WhatsApp | Tombol Pesan per menu + tombol WhatsApp mengambang |
+| Integrasi Google Maps | Peta tersemat (iframe) + tombol Buka di Google Maps |
 
-## Fitur
-- Halaman depan: menu per kategori, keranjang pesanan, tombol kirim pesanan lewat WhatsApp, denah lokasi.
-- Admin (`/admin/`): tambah dan ubah menu, ubah harga dan tandai menu habis langsung dari daftar, ubah jam buka dan nomor WhatsApp.
-- Tampilan responsif untuk HP, termasuk admin.
+Keranjang belanja sengaja tidak ada: itu fitur level Professional.
 
-## Menjalankan di komputer
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py isi_data_contoh  # opsional, mengisi menu contoh
-python manage.py createsuperuser  # akun admin
-python manage.py runserver
-```
-Buka http://127.0.0.1:8000/ dan http://127.0.0.1:8000/admin/.
-
-## Tes
-```bash
-python manage.py test
-```
-
-## Struktur
-- `menu/models.py` — `Kategori`, `Menu`, `InfoWarung` (satu baris).
-- `menu/admin.py` — pengaturan admin (daftar yang bisa diedit langsung).
-- `menu/templates/menu/index.html` — halaman depan; data menu dikirim dari database.
-- `menu/management/commands/isi_data_contoh.py` — data awal.
+## Menjalankan
+    pip install -r requirements.txt
+    python manage.py migrate
+    python manage.py isi_data_contoh      # data CONTOH, ganti sebelum live
+    python manage.py createsuperuser
+    python manage.py runserver
+Admin: http://127.0.0.1:8000/admin/
 
 ## Sebelum dipakai sungguhan
-Atur lewat environment variable: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS=domainanda.com`. Jalankan `python manage.py collectstatic`. Untuk produksi, sajikan file statis dengan WhiteNoise atau web server, dan pertimbangkan database selain SQLite.
+1. Admin > Info warung: ganti nomor WhatsApp (bawaan 6281200000000 hanyalah placeholder), isi jam buka.
+2. Peta: di Google Maps buka lokasi warung > Bagikan > Sematkan peta > salin isi `src="..."` ke kolom Maps embed. Tempel juga tautan Maps di kolom Maps url.
+3. Admin > Menu: ganti harga dan deskripsi contoh dengan yang asli, unggah foto makanan milik sendiri.
+4. Foto: pakai foto sendiri. Tangkapan layar Google Street View tidak boleh dipakai (hak cipta Google).
+5. Foto pemilik di halaman Tentang bersifat opsional; pasang hanya dengan persetujuan yang bersangkutan, dan tulis cerita yang benar saja.
+6. Produksi: set DJANGO_DEBUG=0, DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS, lalu `collectstatic`.
+
+Tes: `python manage.py test`

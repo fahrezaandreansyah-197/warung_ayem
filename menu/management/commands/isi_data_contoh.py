@@ -2,32 +2,43 @@ from django.core.management.base import BaseCommand
 
 from menu.models import InfoWarung, Kategori, Menu
 
-KATEGORI = [("Ikan", "ikan"), ("Udang", "udang"), ("Soto", "soto"), ("Pelengkap", "lain"), ("Minuman", "minum")]
+KATEGORI = [("Ikan", "ikan"), ("Udang", "udang"), ("Soto dan bakso", "soto"), ("Nasi dan rames", "nasi"), ("Minuman", "minum")]
 
+# Daftar menu mengacu pada spanduk warung (nila bakar, nila goreng, wader, tawes, udang, jambal, soto, bakso, rames).
+# Harga, deskripsi, dan minuman adalah CONTOH, ganti lewat halaman admin sebelum website dipakai sungguhan.
 # (kategori, nama, deskripsi, harga, satuan, ikon, label)
 MENU = [
-    ("ikan", "Nila Bakar", "Nila segar dari waduk, dibakar bumbu kecap, sambal terasi terpisah.", 35000, "ekor", "fish", "Andalan"),
-    ("ikan", "Nila Goreng", "Digoreng garing, kulit renyah, daging tetap lembut.", 32000, "ekor", "fish", ""),
-    ("ikan", "Wader Goreng", "Ikan kecil goreng kering, cocok dimakan bersama nasi hangat.", 18000, "porsi", "fish", "Favorit"),
-    ("udang", "Udang Bakar", "Udang dibakar dengan bumbu bawang dan mentega.", 30000, "porsi", "shrimp", ""),
-    ("udang", "Udang Goreng", "Udang goreng tepung, disajikan dengan saus sambal.", 28000, "porsi", "shrimp", ""),
-    ("soto", "Soto Ayam", "Kuah bening gurih, suwiran ayam, soun, telur, dan sambal.", 15000, "mangkuk", "bowl", ""),
-    ("soto", "Soto Daging", "Kuah kaldu sapi dengan irisan daging empuk dan bawang goreng.", 22000, "mangkuk", "bowl", ""),
-    ("lain", "Nasi Putih", "Nasi hangat dari dandang.", 5000, "porsi", "leaf", ""),
-    ("lain", "Lalapan dan Sambal", "Timun, kemangi, kol, dan sambal terasi.", 5000, "porsi", "leaf", ""),
-    ("lain", "Tempe Mendoan", "Setengah matang, tiga potong, dengan sambal kecap.", 8000, "porsi", "leaf", ""),
-    ("minum", "Es Teh", "Teh seduh manis, dingin.", 4000, "gelas", "glass", ""),
-    ("minum", "Teh Panas", "Teh tawar atau manis, tanyakan ke penjual.", 3000, "gelas", "glass", ""),
-    ("minum", "Es Jeruk", "Jeruk peras segar.", 6000, "gelas", "glass", ""),
-    ("minum", "Wedang Jahe", "Jahe bakar, gula aren, hangat untuk sore berangin.", 5000, "gelas", "glass", ""),
+    ("ikan", "Nila Bakar", "Ikan nila segar, dibakar.", 35000, "ekor", "fish", "Andalan"),
+    ("ikan", "Nila Goreng", "Ikan nila segar, digoreng.", 32000, "ekor", "fish", ""),
+    ("ikan", "Wader", "Ikan wader goreng.", 18000, "porsi", "fish", "Favorit"),
+    ("ikan", "Tawes", "Ikan tawes.", 25000, "ekor", "fish", ""),
+    ("ikan", "Jambal", "Ikan jambal.", 15000, "porsi", "fish", ""),
+    ("udang", "Udang", "Udang.", 30000, "porsi", "shrimp", "Andalan"),
+    ("soto", "Soto", "Soto hangat.", 15000, "mangkuk", "bowl", ""),
+    ("soto", "Bakso", "Bakso kuah.", 12000, "mangkuk", "bowl", ""),
+    ("nasi", "Rames", "Nasi dengan aneka lauk.", 12000, "porsi", "leaf", ""),
+    ("nasi", "Nasi Putih", "Nasi putih.", 5000, "porsi", "leaf", ""),
+    ("minum", "Es Teh", "Teh manis dingin.", 4000, "gelas", "glass", ""),
+    ("minum", "Teh Panas", "Teh hangat.", 3000, "gelas", "glass", ""),
 ]
+
+CERITA = (
+    "Warung Makan & Lesehan Ayem adalah usaha keluarga yang menyajikan nila bakar, nila goreng, wader, "
+    "tawes, udang, jambal, soto, bakso, rames, dan aneka lauk rumahan.\n\n"
+    "Pengunjung bisa makan dengan duduk lesehan."
+)
 
 
 class Command(BaseCommand):
     help = "Isi data contoh (kategori, menu, info warung). Aman dijalankan ulang."
 
     def handle(self, *args, **options):
-        InfoWarung.ambil()
+        info = InfoWarung.ambil()
+        if not info.cerita:
+            info.cerita = CERITA
+        if not info.maps_url:
+            info.maps_url = "https://maps.app.goo.gl/xZKopWREWBBv3LD8A"
+        info.save()
         kat = {}
         for urutan, (nama, kode) in enumerate(KATEGORI):
             kat[kode], _ = Kategori.objects.get_or_create(kode=kode, defaults={"nama": nama, "urutan": urutan})
@@ -38,4 +49,5 @@ class Command(BaseCommand):
                 defaults=dict(deskripsi=desk, harga=harga, satuan=satuan, ikon=ikon, label=label, urutan=urutan),
             )
             baru += dibuat
-        self.stdout.write(self.style.SUCCESS(f"Selesai. {baru} menu baru ditambahkan (harga contoh)."))
+        if options.get("verbosity", 1) > 0:
+            self.stdout.write(self.style.SUCCESS(f"Selesai. {baru} menu baru ditambahkan (harga contoh)."))

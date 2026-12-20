@@ -32,6 +32,7 @@ ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,12
 # Application definition
 
 INSTALLED_APPS = [
+    "jazzmin",  # harus sebelum django.contrib.admin
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -63,6 +64,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "menu.context.info_warung",
             ],
         },
     },
@@ -129,3 +131,48 @@ MAILERS = {
 }
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Tampilan admin (django-jazzmin), tema hijau, nyaman di layar HP.
+JAZZMIN_SETTINGS = {
+    "site_title": "Admin Warung Ayem",
+    "site_header": "Warung Ayem",
+    "site_brand": "Warung Ayem",
+    "welcome_sign": "Kelola menu dan info warung",
+    "copyright": "Warung Ayem",
+    "search_model": ["menu.Menu"],
+    "topmenu_links": [
+        {"name": "Lihat website", "url": "/", "new_window": True},
+    ],
+    "order_with_respect_to": ["menu.menu", "menu.kategori", "menu.infowarung"],
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "menu.Menu": "fas fa-utensils",
+        "menu.Kategori": "fas fa-tags",
+        "menu.InfoWarung": "fas fa-store",
+    },
+    "show_ui_builder": False,
+    "changeform_format": "horizontal_tabs",
+    "language_chooser": False,
+}
+JAZZMIN_UI_TWEAKS = {
+    "navbar": "navbar-success",
+    "brand_colour": "navbar-success",
+    "accent": "accent-success",
+    "sidebar": "sidebar-dark-success",
+    "navbar_small_text": False,
+    "sidebar_nav_small_text": False,
+    "button_classes": {
+        "primary": "btn-success",
+        "secondary": "btn-outline-secondary",
+        "info": "btn-outline-success",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success",
+    },
+}

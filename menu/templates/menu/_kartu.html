@@ -1,0 +1,18 @@
+<article class="item{% if not m.tersedia %} habis{% endif %}">
+  <div class="tile" data-ikon="{{ m.ikon }}">
+    {% if m.foto %}<img src="{{ m.foto.url }}" alt="{{ m.nama }}" loading="lazy">{% else %}<svg aria-hidden="true"><use href="#i-{{ m.ikon }}"/></svg>{% endif %}
+    {% if m.label and m.tersedia %}<span class="badge">{{ m.label }}</span>{% endif %}
+  </div>
+  <div class="body">
+    <h3>{{ m.nama }}</h3>
+    {% if m.deskripsi %}<p>{{ m.deskripsi }}</p>{% endif %}
+    <div class="row">
+      <span class="price">Rp{{ m.harga|floatformat:"0g" }} <small>/ {{ m.satuan }}</small></span>
+      {% if m.tersedia %}
+      <a class="pesan" href="{{ wa }}" target="_blank" rel="noopener" aria-label="Pesan {{ m.nama }} lewat WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pesan</a>
+      {% else %}
+      <span class="sold">Habis</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

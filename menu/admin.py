@@ -1,10 +1,7 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
 from .models import InfoWarung, Kategori, Menu
-
-admin.site.site_header = "Admin Warung Ayem"
-admin.site.site_title = "Admin Warung Ayem"
-admin.site.index_title = "Kelola menu dan info warung"
 
 
 @admin.register(Kategori)
@@ -16,13 +13,19 @@ class KategoriAdmin(admin.ModelAdmin):
 
 @admin.register(Menu)
 class MenuAdmin(admin.ModelAdmin):
-    # Harga dan status habis bisa diubah langsung dari daftar, tanpa buka satu per satu.
-    list_display = ("nama", "harga", "tersedia", "kategori")
+    # Harga dan status habis bisa diubah langsung dari daftar, tanpa membuka satu per satu.
+    list_display = ("nama", "harga", "tersedia", "kategori", "pratinjau")
     list_editable = ("harga", "tersedia")
     list_filter = ("kategori", "tersedia")
     search_fields = ("nama", "deskripsi")
     list_per_page = 50
     actions = ["tandai_habis", "tandai_tersedia"]
+
+    @admin.display(description="Foto")
+    def pratinjau(self, obj):
+        if obj.foto:
+            return format_html('<img src="{}" alt="" style="height:36px;border-radius:6px">', obj.foto.url)
+        return "—"
 
     @admin.action(description="Tandai habis")
     def tandai_habis(self, request, queryset):
@@ -35,6 +38,13 @@ class MenuAdmin(admin.ModelAdmin):
 
 @admin.register(InfoWarung)
 class InfoWarungAdmin(admin.ModelAdmin):
+    fieldsets = (
+        ("Identitas", {"fields": ("nama", "nama_pendek", "slogan")}),
+        ("Kontak dan jam buka", {"fields": ("nomor_whatsapp", "jam_buka")}),
+        ("Lokasi", {"fields": ("alamat", "wilayah", "maps_url", "maps_embed")}),
+        ("Tentang warung", {"fields": ("cerita", "foto_warung", "foto_pemilik", "keterangan_foto_pemilik")}),
+    )
+
     def has_add_permission(self, request):
         return not InfoWarung.objects.exists()
 
