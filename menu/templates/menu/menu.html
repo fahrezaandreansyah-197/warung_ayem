@@ -1,10 +1,13 @@
 {% extends "menu/base.html" %}
-{% block title %}Menu · {{ info.nama }}{% endblock %}
+{% block title %}Menu &middot; {{ info.nama }}{% endblock %}
 {% block content %}
-<section class="sec">
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow">Daftar menu</span>
+  <h1>Menu <em>kami</em></h1>
+  <p class="muted">Tekan Pesan untuk mengirim pesanan lewat WhatsApp. Harga dapat berubah, konfirmasi ke penjual.</p>
+</div></section>
+<section class="sec sec-tight">
   <div class="wrap">
-    <h1 class="page-title">Menu</h1>
-    <p class="muted">Tekan Pesan untuk mengirim pesanan lewat WhatsApp. Harga dapat berubah, konfirmasi ke penjual.</p>
     <div class="chips" id="chips" role="group" aria-label="Kategori menu">
       <button class="chip" type="button" data-kat="semua" aria-pressed="true">Semua</button>
       {% for k, items in daftar %}<button class="chip" type="button" data-kat="{{ k.kode }}" aria-pressed="false">{{ k.nama }}</button>{% endfor %}

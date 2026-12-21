@@ -6,5 +6,5 @@ urlpatterns = [
     path("", views.beranda, name="beranda"),
     path("menu/", views.daftar_menu, name="menu"),
     path("tentang/", views.tentang, name="tentang"),
-    path("lokasi/", views.lokasi, name="lokasi"),
+    path("hubungi/", views.hubungi, name="hubungi"),
 ]

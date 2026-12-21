@@ -1,19 +1,29 @@
 {% extends "menu/base.html" %}
-{% block title %}Tentang · {{ info.nama }}{% endblock %}
+{% load static %}
+{% block title %}Tentang &middot; {{ info.nama }}{% endblock %}
 {% block content %}
-<section class="sec">
-  <div class="wrap about {% if info.foto_pemilik %}with-photo{% endif %}">
-    <div>
-      <h1 class="page-title">Tentang {{ info.nama_pendek }}</h1>
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow">Tentang kami</span>
+  <h1>Kenalan dengan <em>pemilik warung.</em></h1>
+</div></section>
+<section class="sec sec-tight">
+  <div class="wrap about">
+    <div class="about-text">
+      {% if info.nama_pemilik %}<p class="prose owner-line">{{ info.nama }} dikelola oleh <strong>{{ info.nama_pemilik }}</strong>.</p>{% endif %}
       {% for p in info.paragraf_cerita %}<p class="prose">{{ p }}</p>{% empty %}<p class="prose">Cerita warung belum diisi.</p>{% endfor %}
-      <p><a class="btn btn-main" href="{% url 'menu' %}">Lihat menu</a></p>
+      {% if kategori %}
+      <h2 class="mini">Yang kami sajikan</h2>
+      <ul class="tags">{% for k in kategori %}<li>{{ k.nama }}</li>{% endfor %}</ul>
+      {% endif %}
+      <div class="cta"><a class="btn btn-solid" href="{% url 'menu' %}">Lihat menu</a><a class="link-line" href="{% url 'hubungi' %}">Hubungi kami</a></div>
     </div>
-    {% if info.foto_pemilik %}
     <figure class="owner">
-      <img src="{{ info.foto_pemilik.url }}" alt="{% if info.keterangan_foto_pemilik %}{{ info.keterangan_foto_pemilik }}{% else %}Pemilik warung{% endif %}">
-      {% if info.keterangan_foto_pemilik %}<figcaption>{{ info.keterangan_foto_pemilik }}</figcaption>{% endif %}
+      <div class="frame-card">
+        {% if info.foto_pemilik %}<img src="{{ info.foto_pemilik.url }}" alt="{% if info.nama_pemilik %}{{ info.nama_pemilik }}{% else %}Pemilik warung{% endif %}">
+        {% else %}<img class="owner-logo" src="{% static 'menu/img/logo-ayem-icon.svg' %}" alt="">{% endif %}
+      </div>
+      {% if info.nama_pemilik or info.keterangan_foto_pemilik %}<figcaption>{% if info.nama_pemilik %}{{ info.nama_pemilik }}{% endif %}{% if info.keterangan_foto_pemilik %}<small>{{ info.keterangan_foto_pemilik }}</small>{% endif %}</figcaption>{% endif %}
     </figure>
-    {% endif %}
   </div>
 </section>
 {% endblock %}

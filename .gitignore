@@ -5,3 +5,6 @@ staticfiles/
 .env
 .venv/
 venv/
+.env.local
+media/
+.vercel

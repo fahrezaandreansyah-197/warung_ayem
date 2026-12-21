@@ -1,56 +1,56 @@
 {% extends "menu/base.html" %}
+{% load static %}
 {% block content %}
 <section class="hero">
   <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow">{{ info.alamat }}, {{ info.wilayah }}</span>
-      <h1>{{ info.nama }}</h1>
-      <p class="lead">{{ info.slogan }}</p>
+    <div class="hero-text">
+      <span class="eyebrow">Wonogiri{% if info.patokan %} &middot; {{ info.patokan }}{% endif %}</span>
+      <h1>Makan enak,<br>hati pun <em>ayem.</em></h1>
+      <p class="lead">Nikmati aneka olahan ikan, soto, dan masakan rumahan dengan suasana lesehan yang nyaman.</p>
       <div class="cta">
-        <a class="btn btn-main" href="{% url 'menu' %}">Lihat menu</a>
-        <a class="btn btn-kunyit" href="{{ wa_umum }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pesan lewat WhatsApp</a>
+        <a class="btn btn-solid" href="{% url 'menu' %}">Lihat menu</a>
+        <a class="link-line" href="{% url 'hubungi' %}">Hubungi kami</a>
       </div>
     </div>
-    {% if info.foto_warung %}
-    <img class="hero-img" src="{{ info.foto_warung.url }}" alt="Warung {{ info.nama_pendek }}">
-    {% else %}
-    <svg class="hero-img scene" viewBox="0 0 480 360" role="img" aria-label="Ilustrasi saung makan lesehan di tepi air saat sore">
-      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D38B"/><stop offset="1" stop-color="#FBEFD0"/></linearGradient></defs>
-      <rect width="480" height="360" fill="url(#sk)"/>
-      <circle cx="350" cy="116" r="42" fill="#FFF6DD"/>
-      <path d="M0 196l70-48 60 32 80-60 90 68 70-38 110 58v152H0z" fill="#6FA66A"/>
-      <path d="M0 220l100-34 90 28 110-38 180 48v136H0z" fill="#3E8450"/>
-      <rect y="232" width="480" height="128" fill="#2E7C78"/>
-      <path d="M0 256q30-8 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0M0 292q30-8 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0M0 328q30-8 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0" fill="none" stroke="#9AD3CC" stroke-width="2.5" opacity=".7"/>
-      <rect x="80" y="240" width="170" height="14" rx="3" fill="#7A4A2A"/>
-      <rect x="92" y="254" width="8" height="40" fill="#6A3E22"/><rect x="226" y="254" width="8" height="40" fill="#6A3E22"/>
-      <rect x="98" y="180" width="6" height="60" fill="#6A3E22"/><rect x="228" y="180" width="6" height="60" fill="#6A3E22"/>
-      <path d="M72 184L165 132 258 184z" fill="#8A5A2B"/><path d="M72 184h186v10H72z" fill="#6A3E22"/>
-      <rect x="130" y="210" width="70" height="10" rx="3" fill="#EAD9B4"/>
-      <circle cx="150" cy="204" r="7" fill="#1F6B3A"/><circle cx="180" cy="204" r="7" fill="#F2A900"/>
-    </svg>
-    {% endif %}
+    <div class="hero-frame">
+      <div class="frame-card has-foto">
+        {% if info.foto_warung %}<img class="hero-photo" src="{{ info.foto_warung.url }}" alt="Tampak depan {{ info.nama }}">
+        {% else %}<img class="hero-photo" src="{% static 'menu/img/warung-depan.jpg' %}" alt="Tampak depan {{ info.nama }}, Wonogiri" fetchpriority="high"><span class="kredit">Foto: Google Street View</span>{% endif %}
+      </div>
+      <span class="vtext" aria-hidden="true">Wonogiri</span>
+    </div>
   </div>
 </section>
 
-<section class="strip">
-  <div class="wrap strip-grid">
-    <div class="card"><h2>Jam buka</h2><p>{% if info.jam_buka %}{{ info.jam_buka }}{% else %}Tanyakan jam buka lewat WhatsApp.{% endif %}</p></div>
-    <div class="card"><h2>Alamat</h2><p>{{ info.alamat }}<br>{{ info.wilayah }}</p></div>
-    <div class="card"><h2>WhatsApp</h2><p>{{ info.nomor_tampil }}<br><a href="{{ wa_umum }}" target="_blank" rel="noopener">Kirim pesan</a></p></div>
+<section class="facts-strip" aria-label="Informasi singkat">
+  <div class="wrap facts-grid">
+    <div><span class="k"><svg aria-hidden="true"><use href="#i-clock"/></svg>Jam buka</span><strong>{% if info.jam_buka %}{{ info.jam_buka }} WIB{% else %}Tanyakan lewat WhatsApp{% endif %}</strong></div>
+    <div><span class="k"><svg aria-hidden="true"><use href="#i-pin"/></svg>Alamat</span><strong>{{ info.alamat }}</strong><small>{{ info.wilayah }}{% if info.patokan %}<br>{{ info.patokan }}{% endif %}</small></div>
+    <div><span class="k"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</span><strong>{{ info.nomor_tampil }}</strong></div>
   </div>
 </section>
 
 {% if andalan %}
 <section class="sec">
   <div class="wrap">
-    <div class="sec-head"><h2>Menu andalan</h2><a href="{% url 'menu' %}">Lihat semua menu</a></div>
+    <div class="sec-head">
+      <div><span class="eyebrow">Pilihan kami</span><h2>Menu <em>andalan</em></h2></div>
+      <a class="link-line" href="{% url 'menu' %}">Lihat semua menu</a>
+    </div>
     <div class="grid">
-      {% for m, wa in andalan %}
-      {% include "menu/_kartu.html" %}
-      {% endfor %}
+      {% for m, wa in andalan %}{% include "menu/_kartu.html" %}{% endfor %}
     </div>
   </div>
 </section>
 {% endif %}
+
+<section class="band">
+  <div class="wrap band-in">
+    <div>
+      <h2>Lapar? Pilih menunya dulu.</h2>
+      <p>Buka {% if info.jam_buka %}{{ info.jam_buka }} WIB{% else %}setiap hari{% endif %}. Tekan Pesan di menu yang kamu mau.</p>
+    </div>
+    <a class="btn btn-gold" href="{% url 'menu' %}">Lihat semua menu</a>
+  </div>
+</section>
 {% endblock %}

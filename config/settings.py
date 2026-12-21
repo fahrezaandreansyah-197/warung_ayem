@@ -21,12 +21,27 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
+# Di Vercel variabel VERCEL otomatis ada. Di sana DEBUG mati dan SECRET_KEY wajib diisi.
+ON_VERCEL = bool(os.environ.get('VERCEL'))
+
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-ganti-di-produksi')
+if ON_VERCEL and SECRET_KEY == 'dev-only-ganti-di-produksi':
+    raise RuntimeError('Isi environment variable DJANGO_SECRET_KEY di Vercel.')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+DEBUG = os.environ.get('DJANGO_DEBUG', '0' if ON_VERCEL else '1') == '1'
 
 ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h]
+if ON_VERCEL:
+    ALLOWED_HOSTS += ['.vercel.app']
+    CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+# Domain sendiri (opsional): DJANGO_CSRF_ORIGINS=https://warungayem.example
+CSRF_TRUSTED_ORIGINS = globals().get('CSRF_TRUSTED_ORIGINS', []) + [
+    o for o in os.environ.get('DJANGO_CSRF_ORIGINS', '').split(',') if o
+]
 
 
 # Application definition
@@ -76,12 +91,30 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Produksi: Postgres (Neon) lewat DATABASE_URL. Lokal: SQLite.
+if os.environ.get("DATABASE_URL"):
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    _u = urlparse(os.environ["DATABASE_URL"])
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _u.path.lstrip("/"),
+            "USER": unquote(_u.username or ""),
+            "PASSWORD": unquote(_u.password or ""),
+            "HOST": _u.hostname,
+            "PORT": _u.port or 5432,
+            "CONN_MAX_AGE": 0,  # serverless: jangan menahan koneksi
+            "OPTIONS": {"sslmode": parse_qs(_u.query).get("sslmode", ["require"])[0]},
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -121,19 +154,19 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
-
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Foto unggahan: Cloudinary kalau CLOUDINARY_URL diisi, kalau tidak simpan di folder media/ (lokal).
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if os.environ.get("CLOUDINARY_URL"):
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES["default"] = {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Tampilan admin (django-jazzmin), tema hijau, nyaman di layar HP.
@@ -141,6 +174,11 @@ JAZZMIN_SETTINGS = {
     "site_title": "Admin Warung Ayem",
     "site_header": "Warung Ayem",
     "site_brand": "Warung Ayem",
+    "site_logo": "menu/img/logo-ayem-icon.svg",
+    "login_logo": "menu/img/logo-ayem.svg",
+    "login_logo_dark": "menu/img/logo-ayem-icon.svg",
+    "site_logo_classes": "img-circle",
+    "site_icon": "menu/img/logo-ayem-icon.svg",
     "welcome_sign": "Kelola menu dan info warung",
     "copyright": "Warung Ayem",
     "search_model": ["menu.Menu"],

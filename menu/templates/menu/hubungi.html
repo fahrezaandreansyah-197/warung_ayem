@@ -1,0 +1,24 @@
+{% extends "menu/base.html" %}
+{% block title %}Hubungi &middot; {{ info.nama }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <span class="eyebrow">Lokasi dan kontak</span>
+  <h1>Hubungi <em>kami</em></h1>
+</div></section>
+<section class="sec sec-tight">
+  <div class="wrap loc">
+    <div>
+      <dl class="info-list">
+        <div><dt><svg aria-hidden="true"><use href="#i-pin"/></svg>Alamat</dt><dd>{{ info.alamat }}, {{ info.wilayah }}{% if info.patokan %}<small>{{ info.patokan }}</small>{% endif %}</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#i-clock"/></svg>Jam buka</dt><dd>{% if info.jam_buka %}{{ info.jam_buka }} WIB{% else %}Tanyakan lewat WhatsApp{% endif %}</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</dt><dd>{{ info.nomor_tampil }}</dd></div>
+      </dl>
+      <div class="cta">
+        <a class="btn btn-solid" href="{{ wa_umum }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Tanya lewat WhatsApp</a>
+        {% if info.maps_url %}<a class="link-line" href="{{ info.maps_url }}" target="_blank" rel="noopener">Buka di Google Maps</a>{% endif %}
+      </div>
+    </div>
+    <div class="map"><iframe src="{{ info.peta_embed }}" title="Peta lokasi {{ info.nama }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+  </div>
+</section>
+{% endblock %}

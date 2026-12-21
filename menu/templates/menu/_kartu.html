@@ -1,18 +1,32 @@
-<article class="item{% if not m.tersedia %} habis{% endif %}">
-  <div class="tile" data-ikon="{{ m.ikon }}">
-    {% if m.foto %}<img src="{{ m.foto.url }}" alt="{{ m.nama }}" loading="lazy">{% else %}<svg aria-hidden="true"><use href="#i-{{ m.ikon }}"/></svg>{% endif %}
+{% load static %}<article class="item{% if not m.tersedia %} habis{% endif %}" data-nama="{{ m.nama }}" data-harga="{% if m.pilihan %}{{ m.pilihan.0.1 }}{% else %}{{ m.harga }}{% endif %}" data-ukuran="{% if m.pilihan %}{{ m.pilihan.0.0 }}{% endif %}" data-satuan="{{ m.satuan }}">
+  <div class="tile">
+    {% if m.foto %}<img class="foto" src="{{ m.foto.url }}" alt="{{ m.nama }}" loading="lazy">
+    {% else %}{% with 'menu/img/menu/'|add:m.ikon|add:'.svg' as gbr %}<img class="art" src="{% static gbr %}" alt="Ilustrasi {{ m.nama }}" loading="lazy">{% endwith %}{% endif %}
     {% if m.label and m.tersedia %}<span class="badge">{{ m.label }}</span>{% endif %}
   </div>
   <div class="body">
     <h3>{{ m.nama }}</h3>
-    {% if m.deskripsi %}<p>{{ m.deskripsi }}</p>{% endif %}
-    <div class="row">
-      <span class="price">Rp{{ m.harga|floatformat:"0g" }} <small>/ {{ m.satuan }}</small></span>
-      {% if m.tersedia %}
-      <a class="pesan" href="{{ wa }}" target="_blank" rel="noopener" aria-label="Pesan {{ m.nama }} lewat WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pesan</a>
-      {% else %}
-      <span class="sold">Habis</span>
-      {% endif %}
+    {% if m.deskripsi %}<p class="desk">{{ m.deskripsi }}</p>{% endif %}
+    {% if m.pilihan %}
+    <div class="ukuran" role="group" aria-label="Pilih ukuran {{ m.nama }}">
+      {% for label, harga, wa_u in m.pilihan %}<button type="button" class="uk" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-harga="{{ harga }}" data-ukuran="{{ label }}">{{ label }}</button>{% endfor %}
     </div>
+    {% endif %}
+    <div class="harga-baris">
+      <span class="price"><span class="p-harga">Rp{% if m.pilihan %}{{ m.pilihan.0.1|floatformat:"0g" }}{% else %}{{ m.harga|floatformat:"0g" }}{% endif %}</span> <small>/ <span class="p-satuan">{% if m.pilihan %}{{ m.pilihan.0.0 }}{% else %}{{ m.satuan }}{% endif %}</span></small></span>
+      <span class="total" hidden></span>
+    </div>
+    {% if m.tersedia %}
+    <div class="aksi">
+      <div class="qty" role="group" aria-label="Jumlah {{ m.nama }}">
+        <button type="button" class="q-min" aria-label="Kurangi jumlah" disabled>&minus;</button>
+        <output class="q-n" aria-live="polite">1</output>
+        <button type="button" class="q-plus" aria-label="Tambah jumlah">+</button>
+      </div>
+      <a class="pesan" href="{% if m.pilihan %}{{ m.pilihan.0.2 }}{% else %}{{ wa }}{% endif %}" target="_blank" rel="noopener" aria-label="Pesan {{ m.nama }} lewat WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pesan</a>
+    </div>
+    {% else %}
+    <div class="aksi"><span class="sold">Habis</span></div>
+    {% endif %}
   </div>
 </article>

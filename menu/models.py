@@ -21,22 +21,37 @@ class Kategori(models.Model):
 
 class Menu(models.Model):
     IKON = [
-        ("fish", "Ikan"),
-        ("shrimp", "Udang"),
-        ("bowl", "Mangkuk (soto, bakso)"),
-        ("leaf", "Daun (nasi, lauk, pelengkap)"),
-        ("glass", "Gelas (minuman)"),
+        ("nila_bakar", "Nila bakar"),
+        ("nila_goreng", "Nila goreng"),
+        ("wader", "Wader goreng"),
+        ("tawes", "Tawes goreng"),
+        ("jambal", "Jambal goreng"),
+        ("jambal_bakar", "Jambal bakar"),
+        ("baby_crab", "Baby crab goreng"),
+        ("udang", "Udang goreng"),
+        ("soto", "Soto"),
+        ("bakso", "Bakso"),
+        ("rames", "Rames"),
+        ("nasi", "Nasi putih"),
+        ("es_teh", "Es teh / minuman dingin"),
+        ("teh_panas", "Teh panas / minuman hangat"),
+        ("es_jeruk", "Es jeruk"),
+        ("jeruk_panas", "Jeruk panas"),
+        ("es_susu", "Es susu"),
+        ("susu_panas", "Susu panas"),
+        ("kopi", "Kopi panas"),
+        ("es_kopi", "Es kopi"),
     ]
     nama = models.CharField(max_length=60)
     kategori = models.ForeignKey(Kategori, on_delete=models.PROTECT, related_name="menu")
     deskripsi = models.CharField(max_length=160, blank=True)
-    harga = models.PositiveIntegerField(help_text="Dalam rupiah, tanpa titik. Contoh: 35000")
+    harga = models.PositiveIntegerField(help_text="Dalam rupiah, tanpa titik. Contoh: 35000. Kalau menu punya pilihan ukuran, isi dengan harga ukuran terkecil.")
     satuan = models.CharField(max_length=20, default="porsi", help_text="Contoh: ekor, porsi, gelas.")
     foto = models.ImageField(
         upload_to="menu/", blank=True,
-        help_text="Opsional. Kalau kosong, tampil ikon sesuai pilihan di bawah.",
+        help_text="Opsional. Kalau kosong, tampil ilustrasi sesuai pilihan di bawah.",
     )
-    ikon = models.CharField("Ikon cadangan", max_length=10, choices=IKON, default="fish")
+    ikon = models.CharField("Ilustrasi cadangan", max_length=12, choices=IKON, default="nasi")
     label = models.CharField(max_length=20, blank=True, help_text="Opsional, contoh: Andalan, Favorit.")
     tersedia = models.BooleanField(default=True, help_text="Hilangkan centang kalau sedang habis.")
     urutan = models.PositiveSmallIntegerField(default=0)
@@ -49,16 +64,36 @@ class Menu(models.Model):
         return self.nama
 
 
+class UkuranHarga(models.Model):
+    """Pilihan ukuran dan harga untuk menu yang dijual per berat, contoh: 1/4 kg, 1/2 kg, 1 kg."""
+    menu = models.ForeignKey(Menu, on_delete=models.CASCADE, related_name="ukuran")
+    label = models.CharField(max_length=20, help_text="Contoh: 1/4 kg, 1/2 kg, 1 kg.")
+    harga = models.PositiveIntegerField(help_text="Dalam rupiah, tanpa titik.")
+    urutan = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["urutan", "harga"]
+        verbose_name = "pilihan ukuran"
+        verbose_name_plural = "pilihan ukuran dan harga"
+
+    def __str__(self):
+        return f"{self.menu.nama} {self.label}"
+
+
 class InfoWarung(models.Model):
     """Satu baris saja: data umum warung."""
     nama = models.CharField(max_length=60, default="Warung Makan & Lesehan Ayem")
     nama_pendek = models.CharField(max_length=30, default="Ayem", help_text="Dipakai di logo dan pesan WhatsApp.")
     slogan = models.CharField(max_length=120, default="Ikan segar, soto, dan masakan rumahan dengan tempat makan lesehan.")
-    alamat = models.CharField(max_length=160, default="Dekat Waduk Gajah Mungkur")
-    wilayah = models.CharField(max_length=80, default="Wonogiri, Jawa Tengah")
+    alamat = models.CharField(max_length=160, default="Jl. Raya Wonogiri No.20, Jajar, Sendang")
+    wilayah = models.CharField(max_length=80, default="Kec. Wonogiri, Kabupaten Wonogiri, Jawa Tengah 57615")
+    patokan = models.CharField(
+        max_length=80, blank=True, default="Dekat Waduk Gajah Mungkur",
+        help_text="Penanda lokasi singkat. Kosongkan kalau tidak perlu.",
+    )
     jam_buka = models.CharField(
-        max_length=80, blank=True,
-        help_text="Contoh: Setiap hari 08.00–20.00. Kalau kosong, pengunjung diminta bertanya lewat WhatsApp.",
+        max_length=80, blank=True, default="07.00–19.00",
+        help_text="Contoh: 07.00–19.00. Kalau kosong, pengunjung diminta bertanya lewat WhatsApp.",
     )
     nomor_whatsapp = models.CharField(
         max_length=20, default="6281200000000",
@@ -72,7 +107,7 @@ class InfoWarung(models.Model):
         "Tautan embed Google Maps", blank=True, max_length=600,
         help_text=(
             "Google Maps > cari warung > Bagikan > Sematkan peta > salin alamat yang ada di dalam "
-            "src=\"...\" lalu tempel di sini. Kalau kosong, tampil tombol Buka di Google Maps."
+            "src=\"...\" lalu tempel di sini. Kalau kosong, peta dicari otomatis dari alamat."
         ),
     )
     cerita = models.TextField(
@@ -84,6 +119,7 @@ class InfoWarung(models.Model):
         upload_to="warung/", blank=True,
         help_text="Opsional. Pakai foto yang diizinkan oleh orang yang difoto.",
     )
+    nama_pemilik = models.CharField(max_length=120, blank=True, default="Bapak Sumarno dan Ibu Katinem")
     keterangan_foto_pemilik = models.CharField(max_length=120, blank=True, help_text="Contoh: Mbah Kakung dan Mbah Putri.")
 
     class Meta:
@@ -109,6 +145,14 @@ class InfoWarung(models.Model):
         if n.startswith("62"):
             n = "0" + n[2:]
         return n
+
+    @property
+    def peta_embed(self):
+        """Alamat embed peta: yang diisi admin, atau pencarian otomatis dari nama dan alamat."""
+        if self.maps_embed:
+            return self.maps_embed
+        q = f"{self.nama}, {self.alamat}, {self.wilayah}"
+        return f"https://www.google.com/maps?q={quote(q)}&output=embed"
 
     @property
     def paragraf_cerita(self):
